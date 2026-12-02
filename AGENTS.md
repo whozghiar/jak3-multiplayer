@@ -67,6 +67,19 @@ only when its description matches the task.
 5. **Non-destructive changes.** Never delete or wipe original `.gc` files; prefer surgical
    overrides and modular extensions. Never reformat a whole upstream `.gc` file: it trips the
    `og:preserve-this` lint and buries the real diff.
+6. **Document every change in the same work.** A feature added or changed updates the mod's player
+   `README.md` (what it does, its buttons, options and numbers, with a screenshot or a GIF from a
+   smoke run) and its developer guide `docs/modding/current_mod/<slug>_readme.md`, in place: both
+   describe the mod as it is now, never as a change log.
+7. **One artifact per unit.** When a mod adds a unit (a playable class or character) or changes a
+   unit's animations, make a Claude artifact for that unit alone: every animation it plays in game
+   (a GIF of each, from a smoke run), its abilities and its stats. Every later change to that unit
+   updates its artifact and its documentation (the player `README.md`, and its own page where the
+   mod has one) in the same work. The mod's developer guide lists each unit's artifact link.
+8. **One artifact per mod.** Every mod has a Claude artifact that presents it as its player
+   `README.md` does: each feature with its buttons, options and numbers, shown by a GIF or a
+   screenshot from a smoke run. Every change to the mod updates that artifact in the same work as
+   the documents of rule 6, and the mod's developer guide gives its link.
 
 ## 5. Recording verified discoveries
 
