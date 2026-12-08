@@ -191,7 +191,8 @@ your go-ahead.
 | :--- | :--- | :--- |
 | `README.md` at the root | Players | Overview, features, controls, demo video. No change log, no checklist. |
 | `docs/modding/current_mod/<slug>_readme.md` | Developers and agents | Architecture, the hooks you placed and why, memory and performance notes. Link to the Lisp wiki instead of pasting GOAL code. |
-| `docs/img/mod/mod_cover.png` | The launcher | Optional cover thumbnail. |
+| `docs/img/mod/mod_cover_opengoal.png` | The launcher's mod card | 4:5 cover (1080 x 1350): an in-game capture with the mod's title. |
+| `docs/img/mod/mod_cover_youtube.png` | YouTube, the launcher's mod page | 16:9 cover (1920 x 1080), the same capture and title. |
 
 ## 7. Record what you learned in the knowledge base
 
@@ -239,7 +240,8 @@ Every repository picks the change up at its next Claude Code session, or with
    - no edit to `default-menu*.gc`, and every symbol prefixed with the mod's slug;
    - the GOAL patterns the mod relies on are in the Lisp wiki (recorded with the `kb` skill);
    - comments on every new or overridden type, method, state and macro;
-   - optional: a cover at `docs/img/mod/mod_cover.png`.
+   - the two covers, `docs/img/mod/mod_cover_opengoal.png` and `mod_cover_youtube.png`
+     ([`mod_distribution_guide.md`](mod_distribution_guide.md#mod-covers)).
 
    Then a cold `task boot-game-retail`.
 2. **Make it public** if you created it private:

@@ -80,6 +80,11 @@ only when its description matches the task.
    `README.md` does: each feature with its buttons, options and numbers, shown by a GIF or a
    screenshot from a smoke run. Every change to the mod updates that artifact in the same work as
    the documents of rule 6, and the mod's developer guide gives its link.
+9. **Two covers per mod**, each an in-game capture with the mod's title lettered on it:
+   `docs/img/mod/mod_cover_opengoal.png` in 4:5 (1080 x 1350), the mod's card in the OpenGOAL
+   Launcher, and `docs/img/mod/mod_cover_youtube.png` in 16:9 (1920 x 1080), the YouTube thumbnail
+   and the launcher's mod page background. The launcher stretches each to its frame, so each keeps
+   its shape ([`mod_distribution_guide.md`](docs/modding/guides/mod_distribution_guide.md#mod-covers)).
 
 ## 5. Recording verified discoveries
 

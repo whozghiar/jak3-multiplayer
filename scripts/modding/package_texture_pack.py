@@ -222,8 +222,12 @@ def register_texture_pack_zip(
 
   # Check cover candidate URLs
   web_branch = published_branch()
+  # the mod's 4:5 cover (the launcher's card), else the single cover of older mods
+  cover_name = ("mod_cover_opengoal.png"
+                if (REPO_ROOT / "docs" / "img" / "mod" / "mod_cover_opengoal.png").exists()
+                else "mod_cover.png")
   cover_url = (
-      f"https://raw.githubusercontent.com/{owner}/{repo_name}/{web_branch}/docs/img/mod/mod_cover.png"
+      f"https://raw.githubusercontent.com/{owner}/{repo_name}/{web_branch}/docs/img/mod/{cover_name}"
   )
   website_url = f"https://github.com/{owner}/{repo_name}/tree/{web_branch}"
 
@@ -457,6 +461,7 @@ def build_texture_pack_from_source(
       cover_file = cover_path
     else:
       candidates = [
+          REPO_ROOT / "docs" / "img" / "mod" / "mod_cover_opengoal.png",
           REPO_ROOT / "docs" / "img" / "mod" / "mod_cover.png",
           REPO_ROOT / "docs" / "img" / "mod" / "cover.png",
           REPO_ROOT / "custom_assets" / game / "cover.png",

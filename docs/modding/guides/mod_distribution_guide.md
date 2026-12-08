@@ -6,7 +6,7 @@
 
 > ### Summary
 >
-> [1. C++ Pipeline Support](#1-why-this-pipeline-handles-c-changes-goalc-extractor-gk) · [2. Archive Layout](#2-mandatory-mod-archive-layout) · [3. CI/CD Release (`release.yml`)](#3-triggering-a-release-from-a-mod-repository) · [4. Launcher Catalog (`index.json`)](#4-opengoal-launcher-integration-indexjson) · [Cover Thumbnail](#mod-cover-thumbnail-mod_coverpng)
+> [1. C++ Pipeline Support](#1-why-this-pipeline-handles-c-changes-goalc-extractor-gk) · [2. Archive Layout](#2-mandatory-mod-archive-layout) · [3. CI/CD Release (`release.yml`)](#3-triggering-a-release-from-a-mod-repository) · [4. Launcher Catalog (`index.json`)](#4-opengoal-launcher-integration-indexjson) · [Mod Covers](#mod-covers)
 
 ---
 
@@ -127,8 +127,8 @@ The `scripts/modding/update_mod_catalog.py` script automatically generates an `i
       "tags": ["gameplay", "custom-engine"],
       "supportedGames": ["jak2"],
       "websiteUrl": "https://github.com/user/jak2-mod-my-mod",
-      "coverArtUrl": "https://raw.githubusercontent.com/user/jak2-mod-my-mod/main/docs/img/mod/mod_cover.png",
-      "thumbnailArtUrl": "https://raw.githubusercontent.com/user/jak2-mod-my-mod/main/docs/img/mod/mod_cover.png",
+      "coverArtUrl": "https://raw.githubusercontent.com/user/jak2-mod-my-mod/main/docs/img/mod/mod_cover_youtube.png",
+      "thumbnailArtUrl": "https://raw.githubusercontent.com/user/jak2-mod-my-mod/main/docs/img/mod/mod_cover_opengoal.png",
       "versions": [
         {
           "version": "1.0.0",
@@ -150,9 +150,16 @@ The `scripts/modding/update_mod_catalog.py` script automatically generates an `i
 }
 ```
 
-### Mod Cover Thumbnail (`mod_cover.png`)
+### Mod Covers
 
-For each mod, you can manually drop a cover thumbnail at `docs/img/mod/mod_cover.png` in the mod repository. It is automatically detected and injected into `index.json` (`coverArtUrl` and `thumbnailArtUrl`) for visual display in the OpenGOAL Launcher, as well as in GitHub release notes.
+Each mod has two covers, each an in-game capture with the mod's title lettered on it. The release workflow (`scripts/modding/update_mod_catalog.py`) finds them and writes their URLs into `index.json`:
+
+| File | Shape | Where it shows | `index.json` key |
+| :--- | :--- | :--- | :--- |
+| `docs/img/mod/mod_cover_opengoal.png` | 4:5, 1080 x 1350 | The mod's card in the OpenGOAL Launcher's mod list | `thumbnailArtUrl` |
+| `docs/img/mod/mod_cover_youtube.png` | 16:9, 1920 x 1080 | The YouTube thumbnail, the launcher's mod page background, the head of the GitHub release notes | `coverArtUrl` |
+
+The launcher stretches each image to its frame without cropping it (the card at 4:5, the page to the window), so an image of another shape comes out distorted. A mod without them falls back to a single `docs/img/mod/mod_cover.png` for both.
 
 > [!NOTE]
 > **Automated Master Catalog Maintenance:**

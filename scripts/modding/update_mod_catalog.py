@@ -139,6 +139,28 @@ def extract_metadata_from_readme(readme_path: Path):
   return description
 
 
+COVER_DIR = REPO_ROOT / "docs" / "img" / "mod"
+
+
+def cover_urls(repo, ref, explicit="", legacy_branch=False):
+  """(coverArtUrl, thumbnailArtUrl) at raw.githubusercontent.com/<repo>/<ref>. The OpenGOAL
+  Launcher stretches the cover over its mod page and the thumbnail into its 4:5 mod card, so each
+  has its own file: docs/img/mod/mod_cover_youtube.png (16:9) and mod_cover_opengoal.png (4:5).
+  Either falls back to the single mod_cover.png of older mods (assumed on a jak[123]/ branch:
+  LEGACY_BRANCH); EXPLICIT (--cover-url) is both."""
+  if explicit:
+    return explicit, explicit
+  base = f"https://raw.githubusercontent.com/{repo}/{ref}/docs/img/mod/"
+  legacy = (COVER_DIR / "mod_cover.png").is_file() or legacy_branch
+
+  def pick(name):
+    if (COVER_DIR / name).is_file():
+      return base + name
+    return base + "mod_cover.png" if legacy else ""
+
+  return pick("mod_cover_youtube.png"), pick("mod_cover_opengoal.png")
+
+
 def generate_release_notes(
     output_path: Path,
     branch: str,
@@ -175,10 +197,8 @@ def generate_release_notes(
     except Exception:
       checksums_content = ""
 
-  cover_path = REPO_ROOT / "docs" / "img" / "mod" / "mod_cover.png"
-  resolved_cover = cover_url
-  if not resolved_cover and (cover_path.is_file() or branch.startswith(("jak1/", "jak2/", "jak3/"))):
-    resolved_cover = f"https://raw.githubusercontent.com/{repo}/{branch}/docs/img/mod/mod_cover.png"
+  # the 16:9 cover heads the notes
+  resolved_cover = cover_urls(repo, branch, cover_url, branch.startswith(("jak1/", "jak2/", "jak3/")))[0]
 
   notes_parts = [
       f"## 🎮 {disp_name} — {tag}",
@@ -276,10 +296,11 @@ def get_next_version(index_path: Path, mod_slug: str = "") -> str:
   return candidate_tag
 
 
-def refresh_metadata_only(index_path, mod_id, display_name, description, supported_games, cover_url,
+def refresh_metadata_only(index_path, mod_id, display_name, description, supported_games, covers,
                           website_url=None):
   """
-  Update only a mod's display metadata (name, description, supported games, cover) in
+  Update only a mod's display metadata (name, description, supported games, covers: the
+  (coverArtUrl, thumbnailArtUrl) of cover_urls) in
   an EXISTING index.json entry — never touches `versions[]`, never invents a tag.
 
   A routine branch sync is not a release: it must never fabricate a draft version with
@@ -312,9 +333,10 @@ def refresh_metadata_only(index_path, mod_id, display_name, description, support
     mod_entry["displayName"] = display_name
   mod_entry["description"] = description
   mod_entry["supportedGames"] = supported_games
-  if cover_url:
-    mod_entry["coverArtUrl"] = cover_url
-    mod_entry["thumbnailArtUrl"] = cover_url
+  if covers[0]:
+    mod_entry["coverArtUrl"] = covers[0]
+  if covers[1]:
+    mod_entry["thumbnailArtUrl"] = covers[1]
   # A mod repository's page is the repository itself, which follows it through a rename.
   if website_url:
     mod_entry["websiteUrl"] = website_url
@@ -479,7 +501,8 @@ def main():
       nargs="?",
       const="",
       default=os.environ.get("COVER_URL", ""),
-      help="Direct URL for cover image (defaults to docs/img/mod/mod_cover.png on GitHub)",
+      help="Direct URL for both cover images (defaults to docs/img/mod/mod_cover_youtube.png and "
+           "mod_cover_opengoal.png on GitHub, else mod_cover.png)",
   )
   parser.add_argument(
       "--win-sha",
@@ -589,13 +612,10 @@ def main():
       or f"Mod OpenGOAL {detected_game.upper()} avec modifications C++ et LISP."
   )
 
-  # Cover image resolution: docs/img/mod/mod_cover.png or explicit --cover-url
-  cover_path = REPO_ROOT / "docs" / "img" / "mod" / "mod_cover.png"
-  resolved_cover_url = args.cover_url
-  if not resolved_cover_url and (cover_path.is_file() or branch.startswith(("jak1/", "jak2/", "jak3/"))):
-    # A mod repository publishes from main, whatever the local branch is called (mods/<name>).
-    cover_ref = "main" if repo_slug else branch
-    resolved_cover_url = f"https://raw.githubusercontent.com/{args.repo}/{cover_ref}/docs/img/mod/mod_cover.png"
+  # The covers (cover_urls), or the explicit --cover-url for both. A mod repository publishes from
+  # main, whatever the local branch is called (mods/<name>).
+  covers = cover_urls(args.repo, "main" if repo_slug else branch, args.cover_url,
+                      branch.startswith(("jak1/", "jak2/", "jak3/")))
 
   if args.metadata_only:
     refresh_metadata_only(
@@ -607,7 +627,7 @@ def main():
             [g.strip() for g in args.supported_games.split(",") if g.strip()]
             if args.supported_games else [detected_game]
         ),
-        cover_url=resolved_cover_url,
+        covers=covers,
         website_url=website_url if repo_slug else None,
     )
     return
@@ -638,8 +658,8 @@ def main():
         f.write("description<<EOF\n")
         f.write(f"{description}\n")
         f.write("EOF\n")
-        if resolved_cover_url:
-          f.write(f"cover_url={resolved_cover_url}\n")
+        if covers[0]:
+          f.write(f"cover_url={covers[0]}\n")
     print(f"[OK] Exported metadata to GITHUB_OUTPUT: release_tag={tag}, display_name={display_name}")
     return
 
@@ -650,7 +670,8 @@ def main():
         "description": description,
         "game": detected_game,
         "branch": branch,
-        "cover_url": resolved_cover_url,
+        "cover_url": covers[0],
+        "thumbnail_url": covers[1],
     }
     print(json.dumps(meta, ensure_ascii=False))
     return
@@ -678,7 +699,7 @@ def main():
         checksums_path=checksums_path,
         display_name=display_name,
         description=description,
-        cover_url=resolved_cover_url,
+        cover_url=covers[0],
         changelog_path=changelog_path,
     )
     return
@@ -745,9 +766,10 @@ def main():
   mod_entry["description"] = description
   mod_entry["supportedGames"] = supported_games
 
-  if resolved_cover_url:
-    mod_entry["coverArtUrl"] = resolved_cover_url
-    mod_entry["thumbnailArtUrl"] = resolved_cover_url
+  if covers[0]:
+    mod_entry["coverArtUrl"] = covers[0]
+  if covers[1]:
+    mod_entry["thumbnailArtUrl"] = covers[1]
 
   new_version = {
       "version": clean_version,
@@ -779,7 +801,7 @@ def main():
       branch=branch,
       detected_game=detected_game,
       default_author=authors[0] if authors else args.repo.split("/")[0],
-      default_cover_url=resolved_cover_url,
+      default_cover_url=covers[1],
   )
 
   index_path.parent.mkdir(parents=True, exist_ok=True)
