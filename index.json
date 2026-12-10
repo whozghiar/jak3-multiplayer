@@ -63,7 +63,9 @@
             "linux": "d810f7a3e98f551263deb3e951a5dd2b833e8aab9c358de5981548fa8ec9e3a2"
           }
         }
-      ]
+      ],
+      "coverArtUrl": "https://raw.githubusercontent.com/whozghiar/jak3-multiplayer/main/docs/img/mod/mod_cover_youtube.png",
+      "thumbnailArtUrl": "https://raw.githubusercontent.com/whozghiar/jak3-multiplayer/main/docs/img/mod/mod_cover_opengoal.png"
     }
   },
   "texturePacks": {}
